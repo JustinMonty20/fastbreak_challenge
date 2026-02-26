@@ -1,5 +1,8 @@
 'use client'
 
+import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,7 +13,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { type Event } from '@/lib/events'
+import { deleteEvent } from '@/app/actions/events'
+import type { Event } from '@/lib/types/index'
 
 interface DeleteEventDialogProps {
   event: Event | null
@@ -20,7 +24,29 @@ interface DeleteEventDialogProps {
 }
 
 export function DeleteEventDialog({ event, open, onOpenChange, onSuccess }: DeleteEventDialogProps) {
+  const [isDeleting, setIsDeleting] = useState(false)
+
   if (!event) return null
+  const targetEvent = event
+
+  async function handleDelete() {
+    setIsDeleting(true)
+    try {
+      const result = await deleteEvent(targetEvent.id)
+      if (!result.success) {
+        toast.error('Failed to delete event', { description: result.error })
+        return
+      }
+
+      onSuccess(targetEvent.id)
+    } catch {
+      toast.error('Failed to delete event', {
+        description: 'Something went wrong. Please try again.',
+      })
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -32,11 +58,16 @@ export function DeleteEventDialog({ event, open, onOpenChange, onSuccess }: Dele
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => onSuccess(event.id)}
+            onClick={(e) => {
+              e.preventDefault()
+              void handleDelete()
+            }}
+            disabled={isDeleting}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
+            {isDeleting && <Loader2 className="size-4 animate-spin" />}
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

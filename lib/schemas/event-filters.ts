@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from 'zod/v3'
 
 export const EVENT_FILTER_ALL_SPORTS = 'all'
 

@@ -14,19 +14,20 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { type Event } from '@/lib/events'
+import type { EventWithVenues } from '@/lib/types/index'
 
 function truncate(text: string, max: number) {
   return text.length > max ? text.slice(0, max).trimEnd() + '…' : text
 }
 
 interface EventsTableProps {
-  events: Event[]
-  onEdit: (event: Event) => void
-  onDelete: (event: Event) => void
+  events: EventWithVenues[]
+  currentUserId: string
+  onEdit: (event: EventWithVenues) => void
+  onDelete: (event: EventWithVenues) => void
 }
 
-export function EventsTable({ events, onEdit, onDelete }: EventsTableProps) {
+export function EventsTable({ events, currentUserId, onEdit, onDelete }: EventsTableProps) {
   return (
     <div className="rounded-xl border overflow-hidden">
       <Table>
@@ -34,7 +35,7 @@ export function EventsTable({ events, onEdit, onDelete }: EventsTableProps) {
           <TableRow className="bg-muted/40 hover:bg-muted/40">
             <TableHead className="w-[220px]">Name</TableHead>
             <TableHead className="w-[130px]">Sport</TableHead>
-            <TableHead className="w-[120px]">Date</TableHead>
+            <TableHead className="w-[260px]">Schedule</TableHead>
             <TableHead className="w-[200px]">Venue</TableHead>
             <TableHead>Description</TableHead>
             <TableHead className="w-[90px] text-right">Actions</TableHead>
@@ -42,11 +43,20 @@ export function EventsTable({ events, onEdit, onDelete }: EventsTableProps) {
         </TableHeader>
         <TableBody>
           {events.map((event) => {
-            const formattedDate = new Date(event.date + 'T00:00:00').toLocaleDateString('en-US', {
+            const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
               month: 'short',
               day: 'numeric',
               year: 'numeric',
+              hour: 'numeric',
+              minute: '2-digit',
             })
+            const formattedDateRange = [
+              dateTimeFormatter.format(new Date(event.start_date)),
+              dateTimeFormatter.format(new Date(event.end_date)),
+            ].join(' - ')
+            const venueName = event.venues[0]?.name ?? '—'
+            const hasMultipleVenues = event.venues.length > 1
+            const canManage = event.created_by === currentUserId
 
             return (
               <TableRow key={event.id}>
@@ -54,8 +64,25 @@ export function EventsTable({ events, onEdit, onDelete }: EventsTableProps) {
                 <TableCell>
                   <Badge variant="secondary">{event.sport_type}</Badge>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{formattedDate}</TableCell>
-                <TableCell className="text-muted-foreground">{event.venue}</TableCell>
+                <TableCell className="text-muted-foreground">{formattedDateRange}</TableCell>
+                <TableCell className="text-muted-foreground">
+                  {hasMultipleVenues ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="cursor-default underline decoration-dotted underline-offset-4">
+                          {venueName} +{event.venues.length - 1} more
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs">
+                        {event.venues.map((venue) => (
+                          <p key={venue.id}>{venue.name}</p>
+                        ))}
+                      </TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    venueName
+                  )}
+                </TableCell>
                 <TableCell className="text-muted-foreground">
                   {event.description ? (
                     <Tooltip>
@@ -73,25 +100,27 @@ export function EventsTable({ events, onEdit, onDelete }: EventsTableProps) {
                   )}
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex items-center justify-end gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onEdit(event)}
-                      aria-label={`Edit ${event.name}`}
-                    >
-                      <PencilIcon className="size-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => onDelete(event)}
-                      aria-label={`Delete ${event.name}`}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2Icon className="size-4" />
-                    </Button>
-                  </div>
+                  {canManage && (
+                    <div className="flex items-center justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onEdit(event)}
+                        aria-label={`Edit ${event.name}`}
+                      >
+                        <PencilIcon className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => onDelete(event)}
+                        aria-label={`Delete ${event.name}`}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        <Trash2Icon className="size-4" />
+                      </Button>
+                    </div>
+                  )}
                 </TableCell>
               </TableRow>
             )
