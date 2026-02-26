@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeftIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EventForm } from './event-form'
 import { updateEvent } from '@/app/actions/events'
 import type { EventWithVenues } from '@/lib/types/index'
@@ -12,6 +12,7 @@ import type { EventFormInputValues, EventFormValues } from '@/lib/schemas/event'
 
 interface EditEventPageClientProps {
   event: EventWithVenues
+  readOnly?: boolean
 }
 
 function toDateTimeLocalValue(value: string): string {
@@ -27,7 +28,15 @@ function toDateTimeLocalValue(value: string): string {
   return `${year}-${month}-${day}T${hours}:${minutes}`
 }
 
-export function EditEventPageClient({ event }: EditEventPageClientProps) {
+function getHeaderDescription(readOnly: boolean): string {
+  if (readOnly) {
+    return 'Read-only view. You can review this event but cannot make changes.'
+  }
+
+  return 'Existing venues are read-only. Remove a venue or add a new one.'
+}
+
+export function EditEventPageClient({ event, readOnly = false }: EditEventPageClientProps) {
   const router = useRouter()
 
   const defaultValues: EventFormInputValues = {
@@ -38,11 +47,20 @@ export function EditEventPageClient({ event }: EditEventPageClientProps) {
     description: event.description,
     venues:
       event.venues.length > 0
-        ? event.venues.map((v) => ({ id: v.id, name: v.name, address: v.address }))
-        : [{ name: '', address: '' }],
+        ? event.venues.map((v) => ({
+            id: v.id,
+            name: v.name,
+            street_address: v.street_address,
+            city: v.city,
+            state: v.state,
+            postal_code: v.postal_code,
+          }))
+        : [{ id: '', name: '', street_address: '', city: '', state: '', postal_code: '' }],
   }
 
   async function handleSubmit(values: EventFormValues) {
+    if (readOnly) return
+
     try {
       const result = await updateEvent(event.id, values)
       if (!result.success) {
@@ -72,10 +90,13 @@ export function EditEventPageClient({ event }: EditEventPageClientProps) {
       </Button>
       <Card>
         <CardHeader>
-          <CardTitle>Edit event</CardTitle>
+          <CardTitle>{readOnly ? 'Event details' : 'Edit event'}</CardTitle>
+          <CardDescription>{getHeaderDescription(readOnly)}</CardDescription>
         </CardHeader>
         <CardContent>
           <EventForm
+            mode="edit"
+            readOnly={readOnly}
             defaultValues={defaultValues}
             onSubmit={handleSubmit}
             onCancel={() => router.back()}

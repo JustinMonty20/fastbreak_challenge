@@ -46,7 +46,10 @@ export default function NewEventPage() {
         </CardHeader>
         <CardContent>
           <EventForm
-            defaultValues={{ venues: [{ name: '', address: '', id: '' }] }}
+            mode="create"
+            defaultValues={{
+              venues: [{ id: '', name: '', street_address: '', city: '', state: '', postal_code: '' }],
+            }}
             onSubmit={handleSubmit}
             onCancel={() => router.back()}
           />

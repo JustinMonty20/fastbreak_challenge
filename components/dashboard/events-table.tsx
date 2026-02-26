@@ -1,4 +1,4 @@
-import { PencilIcon, Trash2Icon } from 'lucide-react'
+import { InfoIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import {
   Table,
   TableBody,
@@ -25,9 +25,10 @@ interface EventsTableProps {
   currentUserId: string
   onEdit: (event: EventWithVenues) => void
   onDelete: (event: EventWithVenues) => void
+  onView: (event: EventWithVenues) => void
 }
 
-export function EventsTable({ events, currentUserId, onEdit, onDelete }: EventsTableProps) {
+export function EventsTable({ events, currentUserId, onEdit, onDelete, onView }: EventsTableProps) {
   return (
     <div className="rounded-xl border overflow-hidden">
       <Table>
@@ -100,7 +101,7 @@ export function EventsTable({ events, currentUserId, onEdit, onDelete }: EventsT
                   )}
                 </TableCell>
                 <TableCell className="text-right">
-                  {canManage && (
+                  {canManage ? (
                     <div className="flex items-center justify-end gap-1">
                       <Button
                         variant="ghost"
@@ -120,6 +121,15 @@ export function EventsTable({ events, currentUserId, onEdit, onDelete }: EventsT
                         <Trash2Icon className="size-4" />
                       </Button>
                     </div>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => onView(event)}
+                      aria-label={`View ${event.name}`}
+                    >
+                      <InfoIcon className="size-4" />
+                    </Button>
                   )}
                 </TableCell>
               </TableRow>

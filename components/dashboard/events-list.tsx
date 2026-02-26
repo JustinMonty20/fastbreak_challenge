@@ -148,6 +148,10 @@ export function EventsList({
     router.push(`/dashboard/events/${event.id}/edit`)
   }
 
+  function handleView(event: EventWithVenues) {
+    router.push(`/dashboard/events/${event.id}`)
+  }
+
   function handleDeleted(id: string) {
     const deleted = events.find((e) => e.id === id)
     setEvents((prev) => prev.filter((e) => e.id !== id))
@@ -285,6 +289,7 @@ export function EventsList({
               canManage={event.created_by === currentUserId}
               onEdit={() => handleEdit(event)}
               onDelete={() => setDeleteTarget(event)}
+              onView={() => handleView(event)}
             />
           ))}
         </div>
@@ -298,6 +303,7 @@ export function EventsList({
             currentUserId={currentUserId}
             onEdit={handleEdit}
             onDelete={(event) => setDeleteTarget(event)}
+            onView={handleView}
           />
         </div>
       )}
