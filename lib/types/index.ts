@@ -1,0 +1,47 @@
+// Shared domain types — all imports must come from this file (AGENTS.md)
+
+export interface Venue {
+  id: string
+  name: string
+  address: string
+  created_at: string // ISO 8601 timestamptz
+}
+
+export interface Event {
+  id: string
+  name: string
+  start_date: string    // ISO 8601 timestamptz
+  end_date: string      // ISO 8601 timestamptz
+  sport_type: string    // open text — no union constraint
+  description: string | null
+  created_by: string    // UUID → auth.users(id)
+  created_at: string    // ISO 8601 timestamptz
+  updated_at: string    // ISO 8601 timestamptz
+}
+
+export interface EventVenue {
+  event_id: string
+  venue_id: string
+  created_at: string // ISO 8601 timestamptz
+}
+
+/** Event with its resolved venues — returned after a DB join */
+export interface EventWithVenues extends Event {
+  venues: Venue[]
+}
+
+/** Form payload for create/update — omits all server-generated fields */
+export type EventPayload = Omit<Event, 'id' | 'created_at' | 'updated_at' | 'created_by'>
+
+/** Form payload for venue creation */
+export type VenuePayload = Pick<Venue, 'name' | 'address'>
+
+/** UI suggestion list — not a type constraint; sport_type is open text */
+export const SPORT_TYPES: string[] = [
+  'Basketball',
+  'Football',
+  'Soccer',
+  'Baseball',
+  'Hockey',
+  'Other',
+]
