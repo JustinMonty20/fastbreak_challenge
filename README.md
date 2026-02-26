@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fastbreak AI Coding Challenge
 
-## Getting Started
+Contributor: montgomerycodepro@gmail.com (Justin Montgomery)
 
-First, run the development server:
+Hello to whoever is reading this. Thank you for an coding interview that mimicks real work!
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Thought Process
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### First Thoughts 
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Since most of the tech stack and its high level architecture is chosen for us after reading the requirements there are a couple of decisions that I want to get sorted before starting any programming work.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+I always start with the data model if there is anything there from the description there are two immeditate things that I would want to iron out.
 
-## Learn More
+Two main questions to answer:
++ Should I keep track of who logs in as well? Even though we have an auth.users table from Supabase
++ How should I model the relationship between events and venues?
 
-To learn more about Next.js, take a look at the following resources:
+#### Should I keep track of who is authenticated product side? 
+Yes I should keep track this will make sure every authenticated users gets an app specific profiles allowing us for a place to hold product specific user information such as permissions, soft deletion flag, notification preferences, etc.  
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Provided a backfill mechanism in the script to handle existing entries in the auth.users table if there was any.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Main Pro:
++ Every authed user gets an entry that can be extended later on for app specific pieces of data.
 
-## Deploy on Vercel
+Main Con:
++ Hidden link and trigger based sync adds maintenance complexity over time.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+#### How should I model the realtionship between events and venues?
+First thought was to try and just make venues a JSONB array due to the time constraint but I ended up deciding I should map it out properly in Postgres. I'll go into more detail about what I did in that section. High level overview is we will have 3 different tables. '''events''' and '''venues''' are your domain tables and '''event_venues''' is your mapping table. Doing this we will only have one entry for different events and venues but they can be tied to multiple different events and venues
+
+Main Pro:
++ Correctly models the event and venue relationship that we want where there are plural 'venues' attached to an event. 
+
+Main Con:
++ Hydration of event with their venues and multi writes (create venue then insert into event_venues)
+
+### Authentication Thoughts
+
+For auth, there were two product and architecture decisions I wanted to settle before building.
+
+Questions to answer:
++ Should authentication be client-side Google sign-in or a server-led redirect flow?
++ Should login start with Google SSO or email/password?
+
+#### Should authentication be client-side Google sign-in or a server-led redirect flow?
+I chose client-side Google sign-in to keep users on the page and reduce redirect friction during onboarding.
+
+Main Pro:
++ Smoother in-page sign-in experience with faster perceived login flow.
+
+Main Con:
++ More frontend lifecycle complexity (script timing and re-render edge cases see bugfix/auth PR).
+
+#### Should login start with Google SSO or email/password?
+I chose Google SSO first to reduce account friction and speed up first successful sign-in.
+
+Main Pro:
++ One less account/password for users to manage, plus a cleaner path to future "attend event and add to calendar" flows.
+
+Main Con:
++ Users without a Google account cannot sign in until additional auth providers are added.
