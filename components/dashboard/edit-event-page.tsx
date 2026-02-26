@@ -1,11 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { ArrowLeftIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EventForm } from './event-form'
+import { EventEditorShell } from './event-editor-shell'
 import { updateEvent } from '@/app/actions/events'
 import type { EventWithVenues } from '@/lib/types/index'
 import type { EventFormInputValues, EventFormValues } from '@/lib/schemas/event'
@@ -60,28 +58,12 @@ export function EditEventPageClient({ event }: EditEventPageClientProps) {
   }
 
   return (
-    <div className="max-w-lg mx-auto">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => router.back()}
-        className="-ml-2 mb-4"
-      >
-        <ArrowLeftIcon className="size-4" />
-        Back
-      </Button>
-      <Card>
-        <CardHeader>
-          <CardTitle>Edit event</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <EventForm
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            onCancel={() => router.back()}
-          />
-        </CardContent>
-      </Card>
-    </div>
+    <EventEditorShell title="Edit event" onBack={() => router.back()}>
+      <EventForm
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        onCancel={() => router.back()}
+      />
+    </EventEditorShell>
   )
 }
