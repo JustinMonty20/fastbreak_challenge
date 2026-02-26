@@ -16,7 +16,7 @@ function mockSupabase(user: object | null) {
     auth: {
       getUser: vi.fn().mockResolvedValue({ data: { user } }),
     },
-  } as any)
+  } as ReturnType<typeof createServerClient>)
 }
 
 describe('updateSession', () => {

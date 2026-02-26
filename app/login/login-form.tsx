@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { createClient } from '@/utils/supabase/client'
@@ -36,9 +36,7 @@ export default function LoginForm() {
   const buttonContainerRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
 
-  // Ref keeps the callback fresh on every render without needing to re-initialize GSI
-  const handleCredential = useRef<((r: { credential: string }) => void) | undefined>(undefined)
-  handleCredential.current = async ({ credential }: { credential: string }) => {
+  const handleCredential = useCallback(async ({ credential }: { credential: string }) => {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithIdToken({
       provider: 'google',
@@ -49,13 +47,13 @@ export default function LoginForm() {
     } else {
       router.push('/')
     }
-  }
+  }, [router, setError])
 
   function onGSILoad() {
     if (!buttonContainerRef.current) return
     window.google.accounts.id.initialize({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
-      callback: (response) => handleCredential.current?.(response),
+      callback: handleCredential,
     })
     window.google.accounts.id.renderButton(buttonContainerRef.current, {
       theme: 'outline',
