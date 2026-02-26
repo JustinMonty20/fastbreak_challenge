@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { useFieldArray, useForm, useWatch, type FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, PlusIcon, Trash2Icon } from 'lucide-react'
@@ -39,6 +40,14 @@ interface EventFormProps {
   onCancel: () => void
   mode?: EventFormMode
   readOnly?: boolean
+}
+
+interface FormFieldStackProps {
+  children: ReactNode
+}
+
+function FormFieldStack({ children }: FormFieldStackProps) {
+  return <FormItem className="flex flex-col gap-1.5">{children}</FormItem>
 }
 
 export function EventForm({
@@ -149,13 +158,13 @@ export function EventForm({
           control={form.control}
           name="name"
           render={({ field }) => (
-            <FormItem>
+            <FormFieldStack>
               <FormLabel>Event name</FormLabel>
               <FormControl>
                 <Input placeholder="Spring Showdown" {...field} />
               </FormControl>
               <FormMessage />
-            </FormItem>
+            </FormFieldStack>
           )}
         />
 
@@ -164,7 +173,7 @@ export function EventForm({
             control={form.control}
             name="start_date"
             render={({ field }) => (
-              <FormItem>
+              <FormFieldStack>
                 <FormLabel>Start date and time</FormLabel>
                 <FormControl>
                   <Input
@@ -176,14 +185,14 @@ export function EventForm({
                   />
                 </FormControl>
                 <FormMessage />
-              </FormItem>
+              </FormFieldStack>
             )}
           />
           <FormField
             control={form.control}
             name="end_date"
             render={({ field }) => (
-              <FormItem>
+              <FormFieldStack>
                 <FormLabel>End date and time</FormLabel>
                 <FormControl>
                   <Input
@@ -196,7 +205,7 @@ export function EventForm({
                   />
                 </FormControl>
                 <FormMessage />
-              </FormItem>
+              </FormFieldStack>
             )}
           />
         </div>
@@ -205,13 +214,13 @@ export function EventForm({
           control={form.control}
           name="sport_type"
           render={({ field }) => (
-            <FormItem>
+            <FormFieldStack>
               <FormLabel>Sport</FormLabel>
               <FormControl>
                 <Input placeholder="Basketball" maxLength={25} {...field} />
               </FormControl>
               <FormMessage />
-            </FormItem>
+            </FormFieldStack>
           )}
         />
 
@@ -219,7 +228,7 @@ export function EventForm({
           control={form.control}
           name="description"
           render={({ field }) => (
-            <FormItem>
+            <FormFieldStack>
               <FormLabel>
                 Description <span className="text-muted-foreground">(optional)</span>
               </FormLabel>
@@ -233,7 +242,7 @@ export function EventForm({
                 />
               </FormControl>
               <FormMessage />
-            </FormItem>
+            </FormFieldStack>
           )}
         />
 
@@ -252,13 +261,17 @@ export function EventForm({
                     control={form.control}
                     name={`venues.${index}.name`}
                     render={({ field }) => (
-                      <FormItem>
+                      <FormFieldStack>
                         <FormLabel>Venue name</FormLabel>
                         <FormControl>
-                          <Input placeholder="Madison Square Garden" readOnly={isExistingVenue || isReadOnly} {...field} />
+                          <Input
+                            placeholder="Madison Square Garden"
+                            readOnly={isExistingVenue || isReadOnly}
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
+                      </FormFieldStack>
                     )}
                   />
 
@@ -266,7 +279,7 @@ export function EventForm({
                     control={form.control}
                     name={`venues.${index}.street_address`}
                     render={({ field }) => (
-                      <FormItem>
+                      <FormFieldStack>
                         <FormLabel>Street address</FormLabel>
                         <FormControl>
                           <Input
@@ -276,7 +289,7 @@ export function EventForm({
                           />
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
+                      </FormFieldStack>
                     )}
                   />
 
@@ -285,13 +298,17 @@ export function EventForm({
                       control={form.control}
                       name={`venues.${index}.city`}
                       render={({ field }) => (
-                        <FormItem>
+                        <FormFieldStack>
                           <FormLabel>City</FormLabel>
                           <FormControl>
-                            <Input placeholder="New York" readOnly={isExistingVenue || isReadOnly} {...field} />
+                            <Input
+                              placeholder="New York"
+                              readOnly={isExistingVenue || isReadOnly}
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
+                        </FormFieldStack>
                       )}
                     />
 
@@ -299,7 +316,7 @@ export function EventForm({
                       control={form.control}
                       name={`venues.${index}.state`}
                       render={({ field }) => (
-                        <FormItem>
+                        <FormFieldStack>
                           <FormLabel>State</FormLabel>
                           <Select
                             value={field.value}
@@ -324,7 +341,7 @@ export function EventForm({
                             </SelectContent>
                           </Select>
                           <FormMessage />
-                        </FormItem>
+                        </FormFieldStack>
                       )}
                     />
 
@@ -332,7 +349,7 @@ export function EventForm({
                       control={form.control}
                       name={`venues.${index}.postal_code`}
                       render={({ field }) => (
-                        <FormItem>
+                        <FormFieldStack>
                           <FormLabel>Postal code</FormLabel>
                           <FormControl>
                             <Input
@@ -347,7 +364,7 @@ export function EventForm({
                             />
                           </FormControl>
                           <FormMessage />
-                        </FormItem>
+                        </FormFieldStack>
                       )}
                     />
                   </div>

@@ -1,11 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { ArrowLeftIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EventForm } from './event-form'
+import { EventEditorShell } from './event-editor-shell'
 import { updateEvent } from '@/app/actions/events'
 import type { EventWithVenues } from '@/lib/types/index'
 import type { EventFormInputValues, EventFormValues } from '@/lib/schemas/event'
@@ -78,31 +76,18 @@ export function EditEventPageClient({ event, readOnly = false }: EditEventPageCl
   }
 
   return (
-    <div className="max-w-lg mx-auto">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => router.back()}
-        className="-ml-2 mb-4"
-      >
-        <ArrowLeftIcon className="size-4" />
-        Back
-      </Button>
-      <Card>
-        <CardHeader>
-          <CardTitle>{readOnly ? 'Event details' : 'Edit event'}</CardTitle>
-          <CardDescription>{getHeaderDescription(readOnly)}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <EventForm
-            mode="edit"
-            readOnly={readOnly}
-            defaultValues={defaultValues}
-            onSubmit={handleSubmit}
-            onCancel={() => router.back()}
-          />
-        </CardContent>
-      </Card>
-    </div>
+    <EventEditorShell
+      title={readOnly ? 'Event details' : 'Edit event'}
+      description={getHeaderDescription(readOnly)}
+      onBack={() => router.back()}
+    >
+      <EventForm
+        mode="edit"
+        readOnly={readOnly}
+        defaultValues={defaultValues}
+        onSubmit={handleSubmit}
+        onCancel={() => router.back()}
+      />
+    </EventEditorShell>
   )
 }
