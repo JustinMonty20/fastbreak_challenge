@@ -14,6 +14,34 @@ function normalizeSportType(value: string): string {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase())
 }
 
+function normalizeVenueText(value: string): string {
+  return value.trim().replace(/\s+/g, ' ')
+}
+
+function normalizeVenueState(value: string): string {
+  return normalizeVenueText(value).toUpperCase()
+}
+
+function normalizeVenuePostalCode(value: string): string {
+  return value.trim().toUpperCase().replace(/\s+/g, '')
+}
+
+function toCanonicalVenueIdentityKey(venue: {
+  name: string
+  street_address: string
+  city: string
+  state: string
+  postal_code: string
+}): string {
+  return [
+    venue.name.toLowerCase(),
+    venue.street_address.toLowerCase(),
+    venue.city.toLowerCase(),
+    venue.state.toUpperCase(),
+    venue.postal_code.toUpperCase(),
+  ].join('|')
+}
+
 function normalizeDateTime(
   value: string,
   ctx: z.RefinementCtx,
@@ -78,8 +106,26 @@ const descriptionSchema = z
 export const venueFormItemSchema = z.object({
   // Hidden inputs post empty string for unset values; normalize to undefined for new venues.
   id: venueIdSchema,
-  name: z.string().min(1, 'Venue name is required').max(100, 'Venue name must be 100 characters or fewer'),
-  address: z.string().min(1, 'Address is required').max(200, 'Address must be 200 characters or fewer'),
+  name: z
+    .string()
+    .transform((value) => normalizeVenueText(value))
+    .pipe(z.string().min(1, 'Venue name is required').max(100, 'Venue name must be 100 characters or fewer')),
+  street_address: z
+    .string()
+    .transform((value) => normalizeVenueText(value))
+    .pipe(z.string().min(1, 'Street address is required').max(200, 'Street address must be 200 characters or fewer')),
+  city: z
+    .string()
+    .transform((value) => normalizeVenueText(value))
+    .pipe(z.string().min(1, 'City is required').max(100, 'City must be 100 characters or fewer')),
+  state: z
+    .string()
+    .transform((value) => normalizeVenueState(value))
+    .pipe(z.string().regex(/^[A-Z]{2}$/, 'State must be a valid 2-letter US code')),
+  postal_code: z
+    .string()
+    .transform((value) => normalizeVenuePostalCode(value))
+    .pipe(z.string().regex(/^\d{5}(-\d{4})?$/, 'Postal code must be a valid US ZIP code')),
 })
 
 export const eventFormSchema = z.object({
@@ -104,6 +150,22 @@ export const eventFormSchema = z.object({
   description: descriptionSchema,
   venues: z.array(venueFormItemSchema).min(1, 'At least one venue is required'),
 }).superRefine((data, ctx) => {
+  const seenVenueIdentityKeys = new Set<string>()
+
+  data.venues.forEach((venue, index) => {
+    const identityKey = toCanonicalVenueIdentityKey(venue)
+    if (seenVenueIdentityKeys.has(identityKey)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Duplicate venue is not allowed on the same event',
+        path: ['venues', index, 'name'],
+      })
+      return
+    }
+
+    seenVenueIdentityKeys.add(identityKey)
+  })
+
   const startTimestamp = Date.parse(data.start_date)
   const endTimestamp = Date.parse(data.end_date)
 
