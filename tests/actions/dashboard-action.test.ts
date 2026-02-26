@@ -42,7 +42,10 @@ function createEventRows(): EventWithVenuesRow[] {
           venues: {
             id: 'venue-1',
             name: 'Main Arena',
-            address: '123 Main St',
+            street_address: '123 Main St',
+            city: 'New York',
+            state: 'NY',
+            postal_code: '11201',
             created_at: '2026-02-01T00:00:00Z',
           },
         },
@@ -109,7 +112,10 @@ describe('getDashboardData', () => {
       {
         id: 'venue-1',
         name: 'Main Arena',
-        address: '123 Main St',
+        street_address: '123 Main St',
+        city: 'New York',
+        state: 'NY',
+        postal_code: '11201',
         created_at: '2026-02-01T00:00:00Z',
       },
     ])
