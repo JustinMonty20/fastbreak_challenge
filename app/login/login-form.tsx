@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
 import { createClient } from '@/utils/supabase/client'
@@ -49,7 +49,7 @@ export default function LoginForm() {
     }
   }, [router, setError])
 
-  function onGSILoad() {
+  const onGSILoad = useCallback(() => {
     if (!buttonContainerRef.current) return
     window.google.accounts.id.initialize({
       client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
@@ -61,20 +61,19 @@ export default function LoginForm() {
       text: 'signin_with',
       shape: 'rectangular',
     })
-  }
+  }, [handleCredential])
+
+  useEffect(() => {
+    if (window.google?.accounts?.id) {
+      onGSILoad()
+    }
+  }, [onGSILoad])
 
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-sm">
       <div className="text-center">
         <h1 className="text-2xl font-bold tracking-tight">
-          <span
-            style={{
-              background: 'linear-gradient(90deg, var(--bright-aqua), var(--electric-sky))',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
+          <span className="bg-[linear-gradient(90deg,var(--bright-aqua),var(--electric-sky))] bg-clip-text text-transparent">
             Fastbreak
           </span>{' '}
           Event Portal
