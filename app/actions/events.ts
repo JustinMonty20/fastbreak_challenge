@@ -22,8 +22,8 @@ export async function createEvent(
 
     const { data, error } = await supabase.rpc('create_event_with_venues', {
       p_name:        parsed.data.name,
-      p_start_date:  `${parsed.data.start_date}T00:00:00Z`,
-      p_end_date:    `${parsed.data.end_date}T00:00:00Z`,
+      p_start_date:  parsed.data.start_date,
+      p_end_date:    parsed.data.end_date,
       p_sport_type:  parsed.data.sport_type,
       p_description: parsed.data.description ?? null,
       p_venues:      parsed.data.venues.map(v => ({ name: v.name, address: v.address })),
@@ -53,8 +53,8 @@ export async function updateEvent(
     const { data, error } = await supabase.rpc('update_event_with_venues', {
       p_id:          id,
       p_name:        parsed.data.name,
-      p_start_date:  `${parsed.data.start_date}T00:00:00Z`,
-      p_end_date:    `${parsed.data.end_date}T00:00:00Z`,
+      p_start_date:  parsed.data.start_date,
+      p_end_date:    parsed.data.end_date,
       p_sport_type:  parsed.data.sport_type,
       p_description: parsed.data.description ?? null,
       p_venues:      parsed.data.venues.map(v => ({

@@ -7,24 +7,33 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { type Event } from '@/lib/events'
+import type { EventWithVenues } from '@/lib/types/index'
 
 function truncate(text: string, max: number) {
   return text.length > max ? text.slice(0, max).trimEnd() + '…' : text
 }
 
 interface EventCardProps {
-  event: Event
-  onEdit: () => void
-  onDelete: () => void
+  event: EventWithVenues
+  canManage: boolean
+  onEdit?: () => void
+  onDelete?: () => void
 }
 
-export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
-  const formattedDate = new Date(event.date + 'T00:00:00').toLocaleDateString('en-US', {
+export function EventCard({ event, canManage, onEdit, onDelete }: EventCardProps) {
+  const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
   })
+  const formattedDateRange = [
+    dateTimeFormatter.format(new Date(event.start_date)),
+    dateTimeFormatter.format(new Date(event.end_date)),
+  ].join(' - ')
+
+  const venueName = event.venues[0]?.name ?? '—'
 
   return (
     <Card className="flex flex-col">
@@ -40,13 +49,13 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
         {/* Date */}
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <CalendarIcon className="size-3.5 shrink-0" />
-          <span>{formattedDate}</span>
+          <span>{formattedDateRange}</span>
         </div>
 
         {/* Venue */}
         <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <MapPinIcon className="size-3.5 shrink-0" />
-          <span>{event.venue}</span>
+          <span>{venueName}</span>
         </div>
 
         {/* Description */}
@@ -66,16 +75,18 @@ export function EventCard({ event, onEdit, onDelete }: EventCardProps) {
         )}
       </CardContent>
 
-      <CardFooter className="border-t pt-4 flex gap-2">
-        <Button variant="outline" size="sm" onClick={onEdit} className="flex-1">
-          <PencilIcon className="size-3.5" />
-          Edit
-        </Button>
-        <Button variant="outline" size="sm" onClick={onDelete} className="flex-1 text-destructive hover:text-destructive">
-          <Trash2Icon className="size-3.5" />
-          Delete
-        </Button>
-      </CardFooter>
+      {canManage && onEdit && onDelete && (
+        <CardFooter className="border-t pt-4 flex gap-2">
+          <Button variant="outline" size="sm" onClick={onEdit} className="flex-1">
+            <PencilIcon className="size-3.5" />
+            Edit
+          </Button>
+          <Button variant="outline" size="sm" onClick={onDelete} className="flex-1 text-destructive hover:text-destructive">
+            <Trash2Icon className="size-3.5" />
+            Delete
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   )
 }
