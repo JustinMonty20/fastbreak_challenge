@@ -30,6 +30,11 @@ export interface EventWithVenues extends Event {
   venues: Venue[]
 }
 
+/** Raw row shape from `events` query with joined venues relation */
+export interface EventWithVenuesRow extends Event {
+  event_venues?: Array<{ venues: Venue | null }> | null
+}
+
 /** Form payload for create/update — omits all server-generated fields */
 export type EventPayload = Omit<Event, 'id' | 'created_at' | 'updated_at' | 'created_by'>
 
