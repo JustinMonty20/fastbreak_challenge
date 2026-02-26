@@ -14,7 +14,7 @@ export interface Event {
   end_date: string      // ISO 8601 timestamptz
   sport_type: string    // open text — no union constraint
   description: string | null
-  created_by: string    // UUID → profiles(id) → auth.users(id)
+  created_by: string    // UUID → profiles(user_id) → auth.uid()
   created_at: string    // ISO 8601 timestamptz
   updated_at: string    // ISO 8601 timestamptz
 }
