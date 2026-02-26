@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { DashboardHeader } from '@/components/dashboard/dashboard-header'
+import { DashboardPageShell } from '@/components/dashboard/dashboard-page-shell'
 
 export default async function DashboardLayout({
   children,
@@ -19,11 +20,8 @@ export default async function DashboardLayout({
   const email = user.email ?? ''
 
   return (
-    <div className="min-h-screen bg-background">
-      <DashboardHeader user={{ name, email }} />
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-        {children}
-      </main>
-    </div>
+    <DashboardPageShell header={<DashboardHeader user={{ name, email }} />}>
+      {children}
+    </DashboardPageShell>
   )
 }

@@ -1,11 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { ArrowLeftIcon } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EventForm } from '@/components/dashboard/event-form'
+import { EventEditorShell } from '@/components/dashboard/event-editor-shell'
 import { createEvent } from '@/app/actions/events'
 import type { EventFormValues } from '@/lib/schemas/event'
 
@@ -30,28 +28,12 @@ export default function NewEventPage() {
   }
 
   return (
-    <div className="max-w-lg mx-auto">
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => router.back()}
-        className="-ml-2 mb-4"
-      >
-        <ArrowLeftIcon className="size-4" />
-        Back
-      </Button>
-      <Card>
-        <CardHeader>
-          <CardTitle>Create event</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <EventForm
-            defaultValues={{ venues: [{ name: '', address: '', id: '' }] }}
-            onSubmit={handleSubmit}
-            onCancel={() => router.back()}
-          />
-        </CardContent>
-      </Card>
-    </div>
+    <EventEditorShell title="Create event" onBack={() => router.back()}>
+      <EventForm
+        defaultValues={{ venues: [{ name: '', address: '', id: '' }] }}
+        onSubmit={handleSubmit}
+        onCancel={() => router.back()}
+      />
+    </EventEditorShell>
   )
 }
