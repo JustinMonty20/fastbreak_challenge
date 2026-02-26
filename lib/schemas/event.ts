@@ -1,6 +1,10 @@
-import { z } from 'zod'
+import { z } from 'zod/v3'
 
-export const EVENT_MAX_DATE = '2040-12-31'
+export const EVENT_MAX_DATETIME_LOCAL = '2040-12-31T23:59'
+const EVENT_MAX_TIMESTAMP = Date.parse('2040-12-31T23:59:59.999Z')
+const LOCAL_DATETIME_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+const ISO_DATETIME_WITH_ZONE_REGEX =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/
 
 function normalizeSportType(value: string): string {
   return value
@@ -10,21 +14,84 @@ function normalizeSportType(value: string): string {
     .replace(/\b[a-z]/g, (char) => char.toUpperCase())
 }
 
+function normalizeDateTime(
+  value: string,
+  ctx: z.RefinementCtx,
+  label: string
+): string {
+  const normalized = value.trim()
+  const isLocalDateTime = LOCAL_DATETIME_REGEX.test(normalized)
+  const isIsoDateTimeWithZone = ISO_DATETIME_WITH_ZONE_REGEX.test(normalized)
+
+  if (!isLocalDateTime && !isIsoDateTimeWithZone) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `${label} must include both date and time`,
+    })
+    return z.NEVER
+  }
+
+  const parsed = new Date(normalized)
+  if (Number.isNaN(parsed.getTime())) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: `${label} is invalid`,
+    })
+    return z.NEVER
+  }
+
+  return parsed.toISOString()
+}
+
+function normalizeOptionalVenueId(value: string | undefined): string | undefined {
+  if (value === '') {
+    return undefined
+  }
+
+  return value
+}
+
+function normalizeDescription(value: string | null | undefined): string | null {
+  if (value == null) {
+    return null
+  }
+
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+const venueIdSchema = z
+  .string()
+  .uuid()
+  .or(z.literal(''))
+  .optional()
+  .transform((value) => normalizeOptionalVenueId(value))
+
+const descriptionSchema = z
+  .string()
+  .max(100, 'Description must be 100 characters or fewer')
+  .nullable()
+  .optional()
+  .transform((value) => normalizeDescription(value))
+
 // A venue item in the form. `id` is present for existing DB venues (edit), absent for new venues.
 export const venueFormItemSchema = z.object({
   // Hidden inputs post empty string for unset values; normalize to undefined for new venues.
-  id: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z.string().uuid().optional()
-  ),
+  id: venueIdSchema,
   name: z.string().min(1, 'Venue name is required').max(100, 'Venue name must be 100 characters or fewer'),
   address: z.string().min(1, 'Address is required').max(200, 'Address must be 200 characters or fewer'),
 })
 
 export const eventFormSchema = z.object({
   name: z.string().min(1, 'Event name is required').max(100, 'Event name must be 100 characters or fewer'),
-  start_date: z.string().min(1, 'Start date is required').regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format'),
-  end_date: z.string().min(1, 'End date is required').regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format'),
+  start_date: z
+    .string()
+    .min(1, 'Start date and time are required')
+    .transform((value, ctx) => normalizeDateTime(value, ctx, 'Start date and time')),
+  end_date: z
+    .string()
+    .min(1, 'End date and time are required')
+    .transform((value, ctx) => normalizeDateTime(value, ctx, 'End date and time')),
   sport_type: z
     .string()
     .transform((value) => normalizeSportType(value))
@@ -34,29 +101,32 @@ export const eventFormSchema = z.object({
         .min(1, 'Sport type is required')
         .max(25, 'Sport type must be 25 characters or fewer')
     ),
-  description: z.string().max(100, 'Description must be 100 characters or fewer').optional().nullable(),
+  description: descriptionSchema,
   venues: z.array(venueFormItemSchema).min(1, 'At least one venue is required'),
 }).superRefine((data, ctx) => {
-  if (data.start_date && data.start_date > EVENT_MAX_DATE) {
+  const startTimestamp = Date.parse(data.start_date)
+  const endTimestamp = Date.parse(data.end_date)
+
+  if (startTimestamp > EVENT_MAX_TIMESTAMP) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'Start date cannot be after 2040-12-31',
+      message: 'Start date and time cannot be after 2040-12-31 23:59',
       path: ['start_date'],
     })
   }
 
-  if (data.end_date && data.end_date > EVENT_MAX_DATE) {
+  if (endTimestamp > EVENT_MAX_TIMESTAMP) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'End date cannot be after 2040-12-31',
+      message: 'End date and time cannot be after 2040-12-31 23:59',
       path: ['end_date'],
     })
   }
 
-  if (data.start_date && data.end_date && data.end_date < data.start_date) {
+  if (endTimestamp < startTimestamp) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: 'End date cannot be before start date',
+      message: 'End date and time cannot be before start date and time',
       path: ['end_date'],
     })
   }

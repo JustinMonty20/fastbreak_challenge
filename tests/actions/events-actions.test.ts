@@ -28,8 +28,8 @@ function createMockEvent(): EventWithVenues {
   return {
     id: 'event-1',
     name: 'Spring Showdown',
-    start_date: '2026-03-01T00:00:00Z',
-    end_date: '2026-03-02T00:00:00Z',
+    start_date: '2026-03-01T09:30:00Z',
+    end_date: '2026-03-02T11:15:00Z',
     sport_type: 'Basketball',
     description: 'Regional tournament',
     created_by: 'user-1',
@@ -49,8 +49,8 @@ function createMockEvent(): EventWithVenues {
 function createValidValues(): EventFormValues {
   return {
     name: 'Spring Showdown',
-    start_date: '2026-03-01',
-    end_date: '2026-03-02',
+    start_date: '2026-03-01T09:30:00Z',
+    end_date: '2026-03-02T11:15:00Z',
     sport_type: 'basketball',
     description: 'Regional tournament',
     venues: [
@@ -145,8 +145,8 @@ describe('event actions', () => {
         'create_event_with_venues',
         expect.objectContaining({
           p_name: 'Spring Showdown',
-          p_start_date: '2026-03-01T00:00:00Z',
-          p_end_date: '2026-03-02T00:00:00Z',
+          p_start_date: '2026-03-01T09:30:00.000Z',
+          p_end_date: '2026-03-02T11:15:00.000Z',
           p_sport_type: 'Basketball',
         })
       )
@@ -197,8 +197,8 @@ describe('event actions', () => {
         'update_event_with_venues',
         expect.objectContaining({
           p_id: 'event-1',
-          p_start_date: '2026-03-01T00:00:00Z',
-          p_end_date: '2026-03-02T00:00:00Z',
+          p_start_date: '2026-03-01T09:30:00.000Z',
+          p_end_date: '2026-03-02T11:15:00.000Z',
         })
       )
       expect(revalidatePath).toHaveBeenCalledWith('/dashboard')

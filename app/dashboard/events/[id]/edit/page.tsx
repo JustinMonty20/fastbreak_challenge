@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
+import { createClient } from '@/utils/supabase/server'
 import { EditEventPageClient } from '@/components/dashboard/edit-event-page'
-import { MOCK_EVENTS } from '@/lib/events'
+import { mapEventRowToEventWithVenues } from '@/lib/event-mappers'
+import type { EventWithVenuesRow } from '@/lib/types/index'
 
 export default async function EditEventPage({
   params,
@@ -8,9 +10,16 @@ export default async function EditEventPage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const event = MOCK_EVENTS.find((e) => e.id === id)
+  const supabase = await createClient()
 
-  if (!event) notFound()
+  const { data, error } = await supabase
+    .from('events')
+    .select('*, event_venues(venues(*))')
+    .eq('id', id)
+    .single()
+
+  if (error || !data) notFound()
+  const event = mapEventRowToEventWithVenues(data as EventWithVenuesRow)
 
   return <EditEventPageClient event={event} />
 }

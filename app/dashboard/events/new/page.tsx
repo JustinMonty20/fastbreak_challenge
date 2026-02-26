@@ -6,14 +6,27 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EventForm } from '@/components/dashboard/event-form'
-import { type EventPayload } from '@/lib/events'
+import { createEvent } from '@/app/actions/events'
+import type { EventFormValues } from '@/lib/schemas/event'
 
 export default function NewEventPage() {
   const router = useRouter()
 
-  function handleSubmit(payload: EventPayload) {
-    toast.success('Event created', { description: payload.name })
-    router.push('/dashboard')
+  async function handleSubmit(values: EventFormValues) {
+    try {
+      const result = await createEvent(values)
+      if (!result.success) {
+        toast.error('Failed to create event', { description: result.error })
+        return
+      }
+
+      toast.success('Event created', { description: result.data.name })
+      router.push('/dashboard')
+    } catch {
+      toast.error('Failed to create event', {
+        description: 'Something went wrong. Please try again.',
+      })
+    }
   }
 
   return (
@@ -32,7 +45,11 @@ export default function NewEventPage() {
           <CardTitle>Create event</CardTitle>
         </CardHeader>
         <CardContent>
-          <EventForm onSubmit={handleSubmit} onCancel={() => router.back()} />
+          <EventForm
+            defaultValues={{ venues: [{ name: '', address: '', id: '' }] }}
+            onSubmit={handleSubmit}
+            onCancel={() => router.back()}
+          />
         </CardContent>
       </Card>
     </div>
