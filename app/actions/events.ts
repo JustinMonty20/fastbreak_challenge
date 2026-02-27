@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/utils/supabase/server'
 import { eventFormSchema, type EventFormValues } from '@/lib/schemas/event'
 import { ActionError, withActionHandler } from '@/lib/actions/helpers'
+import { mapEventRowToEventWithVenues } from '@/lib/event-mappers'
 import type { ActionResult } from '@/lib/actions/helpers'
-import type { EventWithVenues } from '@/lib/types/index'
+import type { EventWithVenues, EventWithVenuesRow } from '@/lib/types/index'
 
 interface SupabaseActionError {
   code?: string
@@ -84,6 +85,31 @@ export async function createEvent(
 
     revalidatePath('/dashboard')
     return data as EventWithVenues
+  })
+}
+
+export async function getEventById(
+  id: string
+): Promise<ActionResult<EventWithVenues>> {
+  return withActionHandler(async () => {
+    if (!id.trim()) {
+      throw new ActionError('Event id is required', 400)
+    }
+
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new ActionError('Not authenticated', 401)
+
+    const { data, error } = await supabase
+      .from('events')
+      .select('*, event_venues(venues(*))')
+      .eq('id', id)
+      .maybeSingle()
+
+    if (error) throw new ActionError(error.message, 500)
+    if (!data) throw new ActionError('Event not found', 404)
+
+    return mapEventRowToEventWithVenues(data as EventWithVenuesRow)
   })
 }
 
