@@ -1,4 +1,4 @@
-import { CalendarIcon, MapPinIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { CalendarIcon, InfoIcon, MapPinIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,9 +18,10 @@ interface EventCardProps {
   canManage: boolean
   onEdit?: () => void
   onDelete?: () => void
+  onView?: () => void
 }
 
-export function EventCard({ event, canManage, onEdit, onDelete }: EventCardProps) {
+export function EventCard({ event, canManage, onEdit, onDelete, onView }: EventCardProps) {
   const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
@@ -84,6 +85,14 @@ export function EventCard({ event, canManage, onEdit, onDelete }: EventCardProps
           <Button variant="outline" size="sm" onClick={onDelete} className="flex-1 text-destructive hover:text-destructive">
             <Trash2Icon className="size-3.5" />
             Delete
+          </Button>
+        </CardFooter>
+      )}
+      {!canManage && onView && (
+        <CardFooter className="border-t pt-4">
+          <Button variant="outline" size="sm" onClick={onView} className="w-full">
+            <InfoIcon className="size-3.5" />
+            View
           </Button>
         </CardFooter>
       )}

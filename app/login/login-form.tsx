@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
-import { createClient } from '@/utils/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { signInWithGoogleIdToken } from '@/app/auth/actions'
 
 declare global {
   interface Window {
@@ -37,16 +37,14 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null)
 
   const handleCredential = useCallback(async ({ credential }: { credential: string }) => {
-    const supabase = createClient()
-    const { error } = await supabase.auth.signInWithIdToken({
-      provider: 'google',
-      token: credential,
-    })
-    if (error) {
-      setError(error.message)
-    } else {
-      router.push('/dashboard')
+    setError(null)
+    const result = await signInWithGoogleIdToken(credential)
+    if (!result.success) {
+      setError(result.error)
+      return
     }
+
+    router.push('/dashboard')
   }, [router, setError])
 
   const onGSILoad = useCallback(() => {

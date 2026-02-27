@@ -3,7 +3,10 @@
 export interface Venue {
   id: string
   name: string
-  address: string
+  street_address: string
+  city: string
+  state: string
+  postal_code: string
   created_at: string // ISO 8601 timestamptz
 }
 
@@ -39,7 +42,7 @@ export interface EventWithVenuesRow extends Event {
 export type EventPayload = Omit<Event, 'id' | 'created_at' | 'updated_at' | 'created_by'>
 
 /** Form payload for venue creation */
-export type VenuePayload = Pick<Venue, 'name' | 'address'>
+export type VenuePayload = Pick<Venue, 'name' | 'street_address' | 'city' | 'state' | 'postal_code'>
 
 /** UI suggestion list — not a type constraint; sport_type is open text */
 export const SPORT_TYPES: string[] = [
