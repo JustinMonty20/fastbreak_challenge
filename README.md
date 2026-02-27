@@ -55,48 +55,16 @@ For the domain tables of events and venues at first I tried to keep it the field
 
 RLS was there to enforce ownership at the DB layer: auth users could browse event/venue data, but only even owners could update/delete their own events and manage the linkage between an venue and an event preventing unauthorzied changes if the client side checks were to fail.
 
-This was the best way I could think of to implement this and would give us more extendability in the future but we were going to have more complex queries upfront. I wasn't sure how to handle transaction bounds coming into this with Supabase, I assumed they had some ORM like piece where you could start and stop it but that turned out to be untrue and I had to use DB RPCs to keep everything in sync which was more complex than I was anticipating. I was choosing data correctness and scalability over simplicity. Looking back however for the coding challenge and this phase I probably should have done the easier way to get to a full working state faster and then included this in the hardening phase.
+This was the best way I could think of to implement this and would give us more extendability in the future but we were going to have more complex queries upfront. I wasn't sure how to handle transaction bounds coming into this with Supabase, I assumed they had some ORM like piece where you could start and stop it but that turned out to be untrue and I used 20260226000001_create_event_write_rpcs.sql to keep everything in sync which was more complex than I was anticipating. I was choosing data correctness and scalability over simplicity. Looking back however for the coding challenge and this phase I probably should have done the easier way to get to a full working state faster and then included the data correctness in the hardening phase.
 
+## Wire it up
+This was all pretty straight forward with the original constrains that were on the document. We have a helper functon withActionHandler that standardized the success and error payloads of action state made it easier to reuse and debug. It was a little more complexity upfront but overall worth it.
 
-## Thought Process
+Typed zod schemas connected to both the actions and the forms. We are always going to have to keep them in sync which is a con but it catches the input errors early and were shared across everything. Ran into a slight issue with the zond v4 and zond v3 existing at the same time together and causing lots of type error and warnings but that was resolved after some google searches.
 
-### First Thoughts 
+I also wired dashboard search/filter and mutations to be server-driven with path revalidation, so the UI
+always reflects the latest database state instead of relying on stale client-side state.
 
-Since most of the tech stack and its high level architecture is chosen for us after reading the requirements there are a couple of decisions that I want to get sorted before starting any programming work.
+# Phase 2 (Hardening)
 
-I always start with the data model if there is anything there from the description there are two immeditate things that I would want to iron out.
-
-Two main questions to answer:
-+ Should I keep track of who logs in as well? Even though we have an auth.users table from Supabase
-+ How should I model the relationship between events and venues?
-
-#### Should I keep track of who is authenticated product side? 
-Yes I should keep track this will make sure every authenticated users gets an app specific profiles allowing us for a place to hold product specific user information such as permissions, soft deletion flag, notification preferences, etc.  
-
-Provided a backfill mechanism in the script to handle existing entries in the auth.users table if there was any.
-
-Main Pro:
-+ Every authed user gets an entry that can be extended later on for app specific pieces of data.
-
-Main Con:
-+ Hidden link and trigger based sync adds maintenance complexity over time.
-
-
-#### How should I model the realtionship between events and venues?
-First thought was to try and just make venues a JSONB array due to the time constraint but I ended up deciding I should map it out properly in Postgres. I'll go into more detail about what I did in that section. High level overview is we will have 3 different tables. '''events''' and '''venues''' are your domain tables and '''event_venues''' is your mapping table. Doing this we will only have one entry for different events and venues but they can be tied to multiple different events and venues
-
-Main Pro:
-+ Correctly models the event and venue relationship that we want where there are plural 'venues' attached to an event. 
-
-Main Con:
-+ Hydration of event with their venues and multi writes (create venue then insert into event_venues)
-
-
-#### Should login start with Google SSO or email/password?
-I chose Google SSO first to reduce account friction and speed up first successful sign-in.
-
-Main Pro:
-+ One less account/password for users to manage, plus a cleaner path to future "attend event and add to calendar" flows.
-
-Main Con:
-+ Users without a Google account cannot sign in until additional auth providers are added.
+Here is where I piovted from venues and decided that venues would be immutable. Venues won't really change that much it should be pretty rare but there will always be new venues to add and new events to link existing venues to. After the wiring up phase I decided to pivot and allow orphaned rows for venues after they were removed from events because I'm sure in the future another event would use that venue and we could just connect it within the join table.
