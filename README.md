@@ -2,7 +2,37 @@
 
 Contributor: montgomerycodepro@gmail.com (Justin Montgomery)
 
-Hello to whoever is reading this. Thank you for an coding interview that mimicks real work!
+Hello to whoever is reading this. Thank you for a coding interview that mimics real work!
+
+# Context and Constraints 
+
+Most of the tech stack was chosen for us. Next is opinionated about their file structure so most of that work about how to structure is already decided. What I did not was read some docs about Supabase and look at some of the quick start guides specifically for Google Sign in. I had heard of Supabase but never implemented a system with it yet, same thing for Vercel. 
+
+Some of the constraints from the document shared were:
+- Generic helper to handle action calling. Creating a standard format.
+- Responsive UI for the table to show events.
+- Need to handle venues tied to an event.
+- Shadcn UI components throughout.
+- Use react-form-hook library.
+- Search by event name and filter by sport type(refetch from DB to do that).
+- Loading states, error handling, and toast notifications
+- Strict TS enforcement. 
+
+About half way through the project I placed these constraints into an AGENTS.md file to enforce their consistency and not need to reference specific sections of the challenge documents. 
+
+# Phase 1: Make it work
+
+## Setup and Deployment 
+
+I built a CI / CD pipeline very early on for this challenge. I wanted to increase my velocity the time spent building and debugging the workflows would be worth it so I could would not have to stop and context switch to run the vercel deployments manually. 
+
+After pushing something basic up to get it working I went back and refactored the pipeline. Adding a gate in to only deploy to Vercel if the first CI passes and removing a duplicate build in the deploy workflow since the Vercel workers themselves build the project anyway. I did not want to spend anymore time on this so I moved on.
+
+## Auth flow 
+
+I wanted to use the Google Sign In as soon as I saw it was an allowed option. I tend to lean towards SSO instead of a email/password login. From a product perspective I find it better UX since everthing now a days has a different account and password to remember one less of those is always a positive in my book. The Google Sign In is another dependency where email and password is already baked into Supabase and you have to wire it up. 
+
+
 
 ## Thought Process
 
