@@ -88,7 +88,7 @@ export default function LoginForm() {
       <Card className="w-full">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
-        <CardDescription>Use your Google account to continue.</CardDescription>
+        <CardDescription>Choose a sign-in method to continue to Fastbreak Event Portal.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {error && (
