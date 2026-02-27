@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Script from 'next/script'
+import { Loader2 } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { signInWithGoogleIdToken } from '@/app/auth/actions'
 
@@ -35,17 +36,24 @@ export default function LoginForm() {
   const router = useRouter()
   const buttonContainerRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
+  const [isSigningIn, setIsSigningIn] = useState(false)
 
   const handleCredential = useCallback(async ({ credential }: { credential: string }) => {
     setError(null)
+    setIsSigningIn(true)
     const result = await signInWithGoogleIdToken(credential)
     if (!result.success) {
       setError(result.error)
+      setIsSigningIn(false)
       return
     }
 
     router.push('/dashboard')
-  }, [router, setError])
+  }, [router])
+
+  useEffect(() => {
+    router.prefetch('/dashboard')
+  }, [router])
 
   const onGSILoad = useCallback(() => {
     if (!buttonContainerRef.current) return
@@ -80,7 +88,7 @@ export default function LoginForm() {
       <Card className="w-full">
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
-        <CardDescription>Use your Google account to continue.</CardDescription>
+        <CardDescription>Choose a sign-in method to continue to Fastbreak Event Portal.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {error && (
@@ -93,7 +101,14 @@ export default function LoginForm() {
           onLoad={onGSILoad}
           strategy="afterInteractive"
         />
-        <div ref={buttonContainerRef} className="flex justify-center" />
+        {isSigningIn ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-md border bg-muted/40 px-4 py-5 text-center">
+            <Loader2 className="size-5 animate-spin text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Signing you in...</p>
+          </div>
+        ) : (
+          <div ref={buttonContainerRef} className="flex min-h-10 justify-center" />
+        )}
       </CardContent>
     </Card>
     </div>
